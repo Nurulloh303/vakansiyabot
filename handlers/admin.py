@@ -178,7 +178,10 @@ async def adm_app_detail(callback: CallbackQuery) -> None:
             app["achievements_photo_file_id"],
             caption="🏆 Yutuq/sertifikat rasmi",
         )
-    await callback.bot.send_video_note(callback.from_user.id, app["video_note_file_id"])
+    if app["video_note_file_id"]:
+        await callback.bot.send_video_note(callback.from_user.id, app["video_note_file_id"])
+    else:
+        await callback.message.answer("🎥 Video: yuborilmagan")
     await callback.message.answer(
         "Amalni tanlang:",
         reply_markup=admin_application_detail_kb(app_id, app["vacancy_id"], app["status"]),
