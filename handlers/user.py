@@ -14,7 +14,6 @@ from keyboards.inline import (
     notify_admin_kb,
     regions_kb,
     vacancies_kb,
-    video_note_kb,
     work_time_kb,
 )
 from states.states import ApplyFlow
@@ -216,7 +215,7 @@ async def process_achievements_photo(message: Message, state: FSMContext) -> Non
         achievements_photo_file_id=message.photo[-1].file_id,
         achievements_text=(message.caption or "").strip() or None,
     )
-    await message.answer(VIDEO_INSTRUCTIONS, reply_markup=video_note_kb())
+    await message.answer(VIDEO_INSTRUCTIONS)
     await state.set_state(ApplyFlow.video_note)
 
 
@@ -227,17 +226,18 @@ async def process_achievements_text(message: Message, state: FSMContext) -> None
         achievements_text=None if text.lower() == "yo'q" else text,
         achievements_photo_file_id=None,
     )
-    await message.answer(VIDEO_INSTRUCTIONS, reply_markup=video_note_kb())
+    await message.answer(VIDEO_INSTRUCTIONS)
     await state.set_state(ApplyFlow.video_note)
 
 
-async def _go_to_confirm(answer, state: FSMContext) -> None:
+@router.message(StateFilter(ApplyFlow.video_note), F.video_note)
+async def process_video_note(message: Message, state: FSMContext) -> None:
+    await state.update_data(video_note_file_id=message.video_note.file_id)
     data = await state.get_data()
 
     achievements_display = data.get("achievements_text") or (
         "🖼 rasm (sertifikat) yuborildi" if data.get("achievements_photo_file_id") else "yo'q"
     )
-    video_display = "✅ qabul qilindi" if data.get("video_note_file_id") else "➖ yuborilmadi"
     summary = (
         "Quyidagi ma'lumotlaringizni tekshiring:\n\n"
         f"👤 Ism familiya: {data['full_name']}\n"
@@ -251,33 +251,18 @@ async def _go_to_confirm(answer, state: FSMContext) -> None:
         f"📅 Ish kunlari: {data['work_days']}\n"
         f"⏰ Ish vaqti: {data['work_time']}\n"
         f"🏆 Yutuqlar: {achievements_display}\n"
-        f"🎥 Video: {video_display}\n\n"
+        f"🎥 Video: qabul qilindi\n\n"
         "Ma'lumotlar to'g'rimi?"
     )
-    await answer(summary, reply_markup=confirm_kb())
+    await message.answer(summary, reply_markup=confirm_kb())
     await state.set_state(ApplyFlow.confirm)
-
-
-@router.message(StateFilter(ApplyFlow.video_note), F.video_note)
-async def process_video_note(message: Message, state: FSMContext) -> None:
-    await state.update_data(video_note_file_id=message.video_note.file_id)
-    await _go_to_confirm(message.answer, state)
-
-
-@router.callback_query(StateFilter(ApplyFlow.video_note), F.data == "video:skip")
-async def process_video_skip(callback: CallbackQuery, state: FSMContext) -> None:
-    await state.update_data(video_note_file_id="")
-    await callback.message.edit_reply_markup(reply_markup=None)
-    await _go_to_confirm(callback.message.answer, state)
-    await callback.answer("Video o'tkazib yuborildi.")
 
 
 @router.message(StateFilter(ApplyFlow.video_note))
 async def process_wrong_video(message: Message) -> None:
     await message.answer(
         "Iltimos, aynan dumaloq video (video message) formatida yuboring. "
-        "Telegramda kamera tugmasini bosib turib doira shaklidagi videoni yozib yuboring.\n\n"
-        "Video yubormoqchi bo'lmasangiz, yuqoridagi \"⏭ O'tkazib yuborish\" tugmasini bosing."
+        "Telegramda kamera tugmasini bosib turib doira shaklidagi videoni yozib yuboring."
     )
 
 
@@ -296,7 +281,6 @@ async def confirm_yes(callback: CallbackQuery, state: FSMContext) -> None:
 
     achievements_text = data.get("achievements_text")
     achievements_photo_file_id = data.get("achievements_photo_file_id")
-    video_note_file_id = data.get("video_note_file_id", "")
 
     app_id = await db.create_application(
         user_id=callback.from_user.id,
@@ -307,7 +291,7 @@ async def confirm_yes(callback: CallbackQuery, state: FSMContext) -> None:
         work_time=data["work_time"],
         achievements_text=achievements_text,
         achievements_photo_file_id=achievements_photo_file_id,
-        video_note_file_id=video_note_file_id,
+        video_note_file_id=data["video_note_file_id"],
     )
 
     await callback.message.edit_text(
@@ -340,10 +324,7 @@ async def confirm_yes(callback: CallbackQuery, state: FSMContext) -> None:
             await bot.send_message(admin_id, admin_text)
             if achievements_photo_file_id:
                 await bot.send_photo(admin_id, achievements_photo_file_id, caption="🏆 Yutuq/sertifikat rasmi")
-            if video_note_file_id:
-                await bot.send_video_note(admin_id, video_note_file_id)
-            else:
-                await bot.send_message(admin_id, "🎥 Video: yuborilmagan")
+            await bot.send_video_note(admin_id, data["video_note_file_id"])
             await bot.send_message(
                 admin_id,
                 f"Ariza #{app_id} bo'yicha qaror qabul qiling:",
