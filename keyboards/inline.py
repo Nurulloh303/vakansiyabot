@@ -39,6 +39,13 @@ def work_time_kb():
     return builder.as_markup()
 
 
+def video_note_kb():
+    builder = InlineKeyboardBuilder()
+    builder.button(text="⏭ O'tkazib yuborish", callback_data="video:skip")
+    builder.adjust(1)
+    return builder.as_markup()
+
+
 def confirm_kb():
     builder = InlineKeyboardBuilder()
     builder.button(text="✅ Ha, to'g'ri", callback_data="conf:yes")

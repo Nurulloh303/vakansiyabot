@@ -9,6 +9,8 @@ Ishga qabul qilish jarayoni 2 bosqichda amalga oshiriladi:
 
 Dastlab sizdan 1 daqiqalik video orqali o'zingizni tanishtirishingizni so'raymiz.
 
+ℹ️ Bu bosqich ixtiyoriy — istasangiz video yuborasiz, istamasangiz pastdagi "⏭ O'tkazib yuborish" tugmasini bosib davom etishingiz mumkin.
+
 ❗️ Video talablari:
 
 ✅ Video davomiyligi — 1 daqiqagacha
@@ -39,9 +41,9 @@ Oflayn bosqichda:
 
 ⚠️ Eslatma: Tanishtiruv uchun boshqa rasm, audio yoki video materiallar yuborish arizangizni ko'rib chiqish muddatini uzaytirishi mumkin.
 
-Iltimos, pastdagi kabi 🔴 DUMALOQ VIDEO (video message) formatida yuboring.
+Video yubormoqchi bo'lsangiz, pastdagi kabi 🔴 DUMALOQ VIDEO (video message) formatida yuboring. Yubormaslikni istasangiz — "⏭ O'tkazib yuborish" tugmasini bosing.
 
-Videongizni kutib qolamiz. Suhbatda omad tilaymiz! 🤝"""
+Suhbatda omad tilaymiz! 🤝"""
 
 
 def build_accept_message(vacancy_title: str) -> str:
